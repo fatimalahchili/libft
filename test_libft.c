@@ -54,6 +54,55 @@ static void test_memory(void)
 	check(memcmp(actual, expected, 6) == 0, "ft_bzero zero length");
 }
 
+static void test_memcpy(void)
+{
+	unsigned char actual[6] = {1, 2, 3, 4, 5, 6};
+	unsigned char expected[6] = {1, 2, 3, 4, 5, 6};
+	unsigned char src[4] = {0, 0x80, 0xff, 7};
+
+	check(ft_memcpy(actual + 1, src, 4) == actual + 1,
+		"ft_memcpy return pointer");
+	memcpy(expected + 1, src, 4);
+	check(memcmp(actual, expected, 6) == 0, "ft_memcpy bytes and edges");
+	ft_memcpy(actual, src, 0);
+	check(memcmp(actual, expected, 6) == 0, "ft_memcpy zero length");
+}
+
+static void test_memmove(void)
+{
+	char actual[12] = "abcdef";
+	char expected[12] = "abcdef";
+
+	check(ft_memmove(actual + 2, actual, 4) == actual + 2,
+		"ft_memmove return pointer");
+	memmove(expected + 2, expected, 4);
+	check(memcmp(actual, expected, sizeof(actual)) == 0,
+		"ft_memmove overlap right");
+	memcpy(actual, "abcdef", 7);
+	memcpy(expected, "abcdef", 7);
+	ft_memmove(actual, actual + 2, 4);
+	memmove(expected, expected + 2, 4);
+	check(memcmp(actual, expected, sizeof(actual)) == 0,
+		"ft_memmove overlap left");
+	ft_memmove(actual, actual + 1, 0);
+	check(memcmp(actual, expected, sizeof(actual)) == 0,
+		"ft_memmove zero length");
+}
+
+static void test_memcmp(void)
+{
+	unsigned char a[4] = {0, 0x80, 0xff, 9};
+	unsigned char b[4] = {0, 0x80, 0xfe, 9};
+
+	check(ft_memcmp(a, a, 4) == 0, "ft_memcmp equal");
+	check(ft_memcmp(a, b, 0) == 0, "ft_memcmp zero length");
+	check(ft_memcmp(a, b, 2) == 0, "ft_memcmp prefix");
+	check(sign(ft_memcmp(a, b, 4)) == sign(memcmp(a, b, 4)),
+		"ft_memcmp unsigned byte greater");
+	check(sign(ft_memcmp(b, a, 4)) == sign(memcmp(b, a, 4)),
+		"ft_memcmp unsigned byte less");
+}
+
 static void test_strings(void)
 {
 	char copy[16];
@@ -98,6 +147,9 @@ int main(void)
 	setlocale(LC_CTYPE, "C");
 	test_characters();
 	test_memory();
+	test_memcpy();
+	test_memmove();
+	test_memcmp();
 	test_strings();
 	printf("%d/%d checks passed\n", checks - failures, checks);
 	return (failures != 0);
