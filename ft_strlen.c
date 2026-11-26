@@ -6,13 +6,15 @@
 /*   By: flahchil <flahchil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 17:47:13 by flahchil          #+#    #+#             */
-/*   Updated: 2026/11/26 10:43:42 by flahchil         ###   ########.fr       */
+/*   Updated: 2026/11/26 11:49:30 by flahchil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include<stddef.h>
+
 int	ft_strlen(char *str)
 {
-	int	i;
+	size_t	i;
 
 	i = 0;
 	while (str[i] != '\0')
