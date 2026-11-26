@@ -6,7 +6,7 @@
 /*   By: flahchil <flahchil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 17:50:00 by flahchil          #+#    #+#             */
-/*   Updated: 2026/11/26 11:50:35 by flahchil         ###   ########.fr       */
+/*   Updated: 2026/11/26 14:14:13 by flahchil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ int	ft_strncmp(char *s1, char *s2, size_t n)
 	size_t	i;
 
 	i = 0;
-	while (i <= n && s1[i] != '\0' || s2[i] != '\0')
+	while (i < n && (s1[i] != '\0' || s2[i] != '\0'))
 	{
 		if (s1[i] != s2[i])
 			return (s1 - s2);

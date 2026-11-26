@@ -6,7 +6,7 @@
 /*   By: flahchil <flahchil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 11:27:20 by flahchil          #+#    #+#             */
-/*   Updated: 2026/11/26 12:10:16 by flahchil         ###   ########.fr       */
+/*   Updated: 2026/11/26 14:07:52 by flahchil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ size_t	ft_strlcpy(char *dest, char *src, size_t size)
 		j++;
 	}
 	if (size == 0)
-		retrun (j);
+		return (j);
 	while (src[i] != '\0' && i + 1 < size)
 	{
 		dest[i] = src[i];
