@@ -6,11 +6,11 @@
 /*   By: flahchil <flahchil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 17:47:13 by flahchil          #+#    #+#             */
-/*   Updated: 2026/11/26 11:49:30 by flahchil         ###   ########.fr       */
+/*   Updated: 2026/11/26 13:45:37 by flahchil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include<stddef.h>
+#include <stddef.h>
 
 int	ft_strlen(char *str)
 {
