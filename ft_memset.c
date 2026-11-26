@@ -6,20 +6,20 @@
 /*   By: flahchil <flahchil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:41:04 by flahchil          #+#    #+#             */
-/*   Updated: 2026/11/26 13:45:53 by flahchil         ###   ########.fr       */
+/*   Updated: 2026/11/26 14:00:27 by flahchil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <stddef.h>
 
-void	*memset(void *s, int c, size_t n)
+void	*ft_memset(void *s, int c, size_t n)
 {
 	size_t	i;
 
 	i = 0;
-	while (i <= n)
+	while (i < n)
 	{
-		s = c;
+		((unsigned char *)s)[i] = c;
 		i++;
 	}
 	return (s);
