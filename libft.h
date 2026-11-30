@@ -6,7 +6,7 @@
 /*   By: flahchil <flahchil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 14:07:02 by flahchil          #+#    #+#             */
-/*   Updated: 2026/11/27 16:33:23 by flahchil         ###   ########.fr       */
+/*   Updated: 2026/11/27 22:07:36 by flahchil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,5 +34,7 @@ int		ft_tolower(int c);
 char	*ft_strchr(const char *s, int c);
 char	*ft_strrchr(const char *s, int c);
 char	*strnstr(const char *big, const char *little, size_t len);
-
+int		ft_atoi(const char *nptr);
+void	*ft_calloc(size_t nmemb, size_t size);
+char	*ft_strdup(char *str);
 #endif
