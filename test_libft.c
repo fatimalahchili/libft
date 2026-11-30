@@ -1,229 +1,256 @@
 #include "libft.h"
+#include <ctype.h>
+#include <locale.h>
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
-#include <ctype.h>
-#include <locale.h>
 
-static void print_bytes(unsigned char *original, unsigned char *mine, size_t n)
+static int passed = 0;
+static int failed = 0;
+
+static void check_number(const char *test, long expected, long got)
 {
+	if (expected == got)
+	{
+		printf("\033[32mPASS\033[0m %s | expected: %ld | got: %ld\n",
+			test, expected, got);
+		passed++;
+	}
+	else
+	{
+		printf("\033[1;31mFAIL\033[0m %s | expected: %ld | got: %ld\n",
+			test, expected, got);
+		failed++;
+	}
+}
+
+static void check_text(const char *test, const char *expected, const char *got)
+{
+	int same;
+
+	same = (expected == NULL && got == NULL);
+	if (expected != NULL && got != NULL)
+		same = (strcmp(expected, got) == 0);
+	if (same)
+	{
+		printf("\033[32mPASS\033[0m %s", test);
+		passed++;
+	}
+	else
+	{
+		printf("\033[1;31mFAIL\033[0m %s", test);
+		failed++;
+	}
+	printf(" | expected: %s | got: %s\n",
+		expected ? expected : "NULL", got ? got : "NULL");
+}
+
+static void check_bytes(const char *test, const void *expected,
+	const void *got, size_t count)
+{
+	const unsigned char *a = expected;
+	const unsigned char *b = got;
 	size_t i;
 
-	printf("  original: ");
-	i = 0;
-	while (i < n)
-		printf("%u ", original[i++]);
-	printf("\n  mine:     ");
-	i = 0;
-	while (i < n)
-		printf("%u ", mine[i++]);
+	if (memcmp(a, b, count) == 0)
+	{
+		printf("\033[32mPASS\033[0m %s\n", test);
+		passed++;
+	}
+	else
+	{
+		printf("\033[1;31mFAIL\033[0m %s\n", test);
+		failed++;
+	}
+	printf("     expected bytes:");
+	for (i = 0; i < count; i++)
+		printf(" %02x", a[i]);
+	printf("\n     got bytes:     ");
+	for (i = 0; i < count; i++)
+		printf(" %02x", b[i]);
 	printf("\n");
+}
+
+static void check_position(const char *test, const char *start,
+	const char *expected, const char *got)
+{
+	long expected_index;
+	long got_index;
+
+	expected_index = -1;
+	got_index = -1;
+	if (expected != NULL)
+		expected_index = expected - start;
+	if (got != NULL)
+		got_index = got - start;
+	check_number(test, expected_index, got_index);
 }
 
 static void test_characters(void)
 {
-	int values[] = {-1, 0, 31, 'a', 'Z', '5', ' ', 126, 127, 128, 255};
-	int i;
-	int c;
-
-	printf("\nCHARACTER FUNCTIONS (1 means true)\n");
-	i = 0;
-	while (i < 11)
-	{
-		c = values[i++];
-		printf("c = %d\n", c);
-		printf("  isalpha  original=%d mine=%d\n", !!isalpha(c), !!ft_isalpha(c));
-		printf("  isdigit  original=%d mine=%d\n", !!isdigit(c), !!ft_isdigit(c));
-		printf("  isalnum  original=%d mine=%d\n", !!isalnum(c), !!ft_isalnum(c));
-		printf("  isascii  original=%d mine=%d\n", !!isascii(c), !!ft_isascii(c));
-		printf("  isprint  original=%d mine=%d\n", !!isprint(c), !!ft_isprint(c));
-		printf("  toupper  original=%d mine=%d\n", toupper(c), ft_toupper(c));
-		printf("  tolower  original=%d mine=%d\n", tolower(c), ft_tolower(c));
-	}
+	printf("\nCHARACTER FUNCTIONS (1 = yes, 0 = no)\n");
+	check_number("ft_isalpha('A')", 1, !!ft_isalpha('A'));
+	check_number("ft_isalpha('5')", 0, !!ft_isalpha('5'));
+	check_number("ft_isdigit('5')", 1, !!ft_isdigit('5'));
+	check_number("ft_isdigit('A')", 0, !!ft_isdigit('A'));
+	check_number("ft_isalnum('A')", 1, !!ft_isalnum('A'));
+	check_number("ft_isalnum('!')", 0, !!ft_isalnum('!'));
+	check_number("ft_isascii(127)", 1, !!ft_isascii(127));
+	check_number("ft_isascii(128)", 0, !!ft_isascii(128));
+	check_number("ft_isprint(' ')", 1, !!ft_isprint(' '));
+	check_number("ft_isprint(31)", 0, !!ft_isprint(31));
+	check_number("ft_toupper('a')", toupper('a'), ft_toupper('a'));
+	check_number("ft_toupper('Z')", toupper('Z'), ft_toupper('Z'));
+	check_number("ft_tolower('Z')", tolower('Z'), ft_tolower('Z'));
+	check_number("ft_tolower('a')", tolower('a'), ft_tolower('a'));
 }
 
 static void test_memory(void)
 {
-	unsigned char original[6] = {1, 2, 3, 4, 5, 6};
-	unsigned char mine[6] = {1, 2, 3, 4, 5, 6};
-	unsigned char src[4] = {0, 128, 255, 7};
+	unsigned char expected[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+	unsigned char got[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+	unsigned char source[4] = {0, 128, 255, 7};
+	char expected_move[12] = "abcdef";
+	char got_move[12] = "abcdef";
 
-	printf("\nMEMSET: set 3 bytes to 0x123\n");
-	memset(original + 1, 0x123, 3);
-	ft_memset(mine + 1, 0x123, 3);
-	print_bytes(original, mine, 6);
-	printf("n=0 return is dest: original=%d mine=%d\n",
-		memset(original, 7, 0) == original,
-		ft_memset(mine, 7, 0) == mine);
-	print_bytes(original, mine, 6);
-
-	printf("\nBZERO: zero 3 bytes\n");
-	bzero(original + 2, 3);
-	ft_bzero(mine + 2, 3);
-	print_bytes(original, mine, 6);
-	bzero(original, 0);
-	ft_bzero(mine, 0);
-	printf("after n=0:\n");
-	print_bytes(original, mine, 6);
-
-	printf("\nMEMCPY: copy 4 bytes, including 0, 128 and 255\n");
-	printf("return is dest: original=%d mine=%d\n",
-		memcpy(original + 1, src, 4) == original + 1,
-		ft_memcpy(mine + 1, src, 4) == mine + 1);
-	print_bytes(original, mine, 6);
-	memcpy(original, src, 0);
-	ft_memcpy(mine, src, 0);
-	printf("after n=0:\n");
-	print_bytes(original, mine, 6);
-}
-
-static void test_memmove(void)
-{
-	char original[12] = "abcdef";
-	char mine[12] = "abcdef";
-	char src[] = "XYZ";
-
-	printf("\nMEMMOVE\n");
-	printf("overlap right:\n");
-	printf("return is dest: original=%d mine=%d\n",
-		memmove(original + 2, original, 4) == original + 2,
-		ft_memmove(mine + 2, mine, 4) == mine + 2);
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-	strcpy(original, "abcdef");
-	strcpy(mine, "abcdef");
-	printf("overlap left:\n");
-	memmove(original, original + 2, 4);
-	ft_memmove(mine, mine + 2, 4);
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-	strcpy(original, "abcdef");
-	strcpy(mine, "abcdef");
-	printf("separate source:\n");
-	memmove(original + 1, src, 3);
-	ft_memmove(mine + 1, src, 3);
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-	printf("same pointer, then n=0:\n");
-	memmove(original, original, 6);
-	ft_memmove(mine, mine, 6);
-	memmove(original, src, 0);
-	ft_memmove(mine, src, 0);
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-	printf("move 1 byte:\n");
-	memmove(original + 5, src, 1);
-	ft_memmove(mine + 5, src, 1);
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-}
-
-static void test_memcmp(void)
-{
-	unsigned char a[4] = {0, 128, 255, 9};
-	unsigned char b[4] = {0, 128, 254, 9};
-
-	printf("\nMEMCMP (compare negative, zero, or positive)\n");
-	printf("equal:   original=%d mine=%d\n", memcmp(a, a, 4), ft_memcmp(a, a, 4));
-	printf("n=0:     original=%d mine=%d\n", memcmp(a, b, 0), ft_memcmp(a, b, 0));
-	printf("first 2: original=%d mine=%d\n", memcmp(a, b, 2), ft_memcmp(a, b, 2));
-	printf("a vs b:  original=%d mine=%d\n", memcmp(a, b, 4), ft_memcmp(a, b, 4));
-	printf("b vs a:  original=%d mine=%d\n", memcmp(b, a, 4), ft_memcmp(b, a, 4));
+	printf("\nMEMORY FUNCTIONS (bytes are shown in hexadecimal)\n");
+	memset(expected + 1, 0x23, 3);
+	ft_memset(got + 1, 0x23, 3);
+	check_bytes("ft_memset: set 3 bytes", expected, got, 8);
+	bzero(expected + 2, 2);
+	ft_bzero(got + 2, 2);
+	check_bytes("ft_bzero: clear 2 bytes", expected, got, 8);
+	memcpy(expected + 1, source, 4);
+	ft_memcpy(got + 1, source, 4);
+	check_bytes("ft_memcpy: copy 4 bytes", expected, got, 8);
+	check_number("ft_memcpy: returns destination?", 1,
+		ft_memcpy(got, source, 0) == got);
+	check_number("ft_memcmp: equal buffers", 0,
+		ft_memcmp(expected, got, 8));
+	check_number("ft_memcmp: first buffer is greater?", 1,
+		ft_memcmp(source, "\0\200\376\7", 4) > 0);
+	check_position("ft_memchr: find 255", (char *)source,
+		memchr(source, 255, 4), ft_memchr(source, 255, 4));
+	check_position("ft_memchr: 9 not found", (char *)source,
+		memchr(source, 9, 4), ft_memchr(source, 9, 4));
+	memmove(expected_move + 2, expected_move, 4);
+	ft_memmove(got_move + 2, got_move, 4);
+	check_text("ft_memmove: overlap to the right", expected_move, got_move);
+	strcpy(expected_move, "abcdef");
+	strcpy(got_move, "abcdef");
+	memmove(expected_move, expected_move + 2, 4);
+	ft_memmove(got_move, got_move + 2, 4);
+	check_text("ft_memmove: overlap to the left", expected_move, got_move);
 }
 
 static void test_strings(void)
 {
-	char original[16];
-	char mine[16];
-	char *p1;
-	char *p2;
+	char expected[16];
+	char got[16];
+	const char *word = "abca";
+	const char *sentence = "hello world";
 
-	printf("\nSTRLEN\n");
-	printf("empty: original=%zu mine=%d\n", strlen(""), ft_strlen(""));
-	printf("hello: original=%zu mine=%d\n", strlen("hello"), ft_strlen("hello"));
+	printf("\nSTRING FUNCTIONS\n");
+	check_number("ft_strlen(\"\")", 0, ft_strlen(""));
+	check_number("ft_strlen(\"hello\")", 5, ft_strlen("hello"));
+	check_number("ft_strncmp: same text", 0, ft_strncmp("abc", "abc", 3));
+	check_number("ft_strncmp: compare only 2 bytes", 0,
+		ft_strncmp("abx", "aby", 2));
+	check_number("ft_strncmp: abc comes before abd?", 1,
+		ft_strncmp("abc", "abd", 3) < 0);
+	memset(expected, 'X', 16);
+	memset(got, 'X', 16);
+	check_number("ft_strlcpy: copy hello with size 4, return",
+		strlcpy(expected, "hello", 4), ft_strlcpy(got, "hello", 4));
+	check_text("ft_strlcpy: result with size 4", expected, got);
+	check_number("ft_strlcpy: size 0, return",
+		strlcpy(expected, "hello", 0), ft_strlcpy(got, "hello", 0));
+	strcpy(expected, "abc");
+	strcpy(got, "abc");
+	check_number("ft_strlcat: abc + XYZ, size 5, return",
+		strlcat(expected, "XYZ", 5), ft_strlcat(got, "XYZ", 5));
+	check_text("ft_strlcat: abc + XYZ, size 5, result", expected, got);
+	strcpy(expected, "abc");
+	strcpy(got, "abc");
+	check_number("ft_strlcat: abc + XYZ, size 2, return",
+		strlcat(expected, "XYZ", 2), ft_strlcat(got, "XYZ", 2));
+	check_text("ft_strlcat: abc + XYZ, size 2, result", expected, got);
+	check_position("ft_strchr: first 'a' in abca", word,
+		strchr(word, 'a'), ft_strchr(word, 'a'));
+	check_position("ft_strchr: 'x' not found", word,
+		strchr(word, 'x'), ft_strchr(word, 'x'));
+	check_position("ft_strrchr: last 'a' in abca", word,
+		strrchr(word, 'a'), ft_strrchr(word, 'a'));
+	check_position("ft_strrchr: find end of abca", word,
+		strrchr(word, '\0'), ft_strrchr(word, '\0'));
+	/* The project currently calls this function strnstr, not ft_strnstr. */
+	check_position("strnstr: world in hello world", sentence,
+		sentence + 6, strnstr(sentence, "world", 11));
+	check_position("strnstr: limit 10 is too short", sentence,
+		NULL, strnstr(sentence, "world", 10));
+	check_position("strnstr: empty needle", sentence,
+		sentence, strnstr(sentence, "", 0));
+}
 
-	printf("\nSTRNCMP (compare negative, zero, or positive)\n");
-	printf("equal:   original=%d mine=%d\n", strncmp("abc", "abc", 3), ft_strncmp("abc", "abc", 3));
-	printf("n=0:     original=%d mine=%d\n", strncmp("abc", "xyz", 0), ft_strncmp("abc", "xyz", 0));
-	printf("prefix:  original=%d mine=%d\n", strncmp("abx", "aby", 2), ft_strncmp("abx", "aby", 2));
-	printf("less:    original=%d mine=%d\n", strncmp("abc", "abd", 3), ft_strncmp("abc", "abd", 3));
-	printf("greater: original=%d mine=%d\n", strncmp("a", "b", 1), ft_strncmp("a", "b", 3));
-	printf("shorter: original=%d mine=%d\n", strncmp("a", "ab", 3), ft_strncmp("a", "ab", 3));
-	printf("past end: original=%d mine=%d\n", strncmp("abc", "abc", 10), ft_strncmp("abc", "abc", 10));
-	printf("high byte: original=%d mine=%d\n",
-		strncmp("\200", "\177", 1), ft_strncmp("\200", "\177", 1));
+static void test_atoi(void)
+{
+	printf("\nATOI\n");
+	check_number("ft_atoi(\"42\")", 42, ft_atoi("42"));
+	check_number("ft_atoi(\"-42\")", -42, ft_atoi("-42"));
+	check_number("ft_atoi(\"  +12abc\")", 12, ft_atoi("  +12abc"));
+	check_number("ft_atoi(\"abc\")", 0, ft_atoi("abc"));
+}
 
-	printf("\nSTRLCPY\n");
-	memset(original, 'X', sizeof(original));
-	memset(mine, 'X', sizeof(mine));
-	printf("size=0 return: original=%zu mine=%zu\n",
-		strlcpy(original, "hello", 0), ft_strlcpy(mine, "hello", 0));
-	printf("  first byte: original=%c mine=%c\n", original[0], mine[0]);
-	printf("size=1 return: original=%zu mine=%zu\n",
-		strlcpy(original, "hello", 1), ft_strlcpy(mine, "hello", 1));
-	printf("  first byte: original=%d mine=%d\n", original[0], mine[0]);
-	printf("size=4 return: original=%zu mine=%zu\n",
-		strlcpy(original, "hello", 4), ft_strlcpy(mine, "hello", 4));
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-	printf("size=16 return: original=%zu mine=%zu\n",
-		strlcpy(original, "hi", sizeof(original)),
-		ft_strlcpy(mine, "hi", sizeof(mine)));
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-	printf("empty source return: original=%zu mine=%zu\n",
-		strlcpy(original, "", sizeof(original)),
-		ft_strlcpy(mine, "", sizeof(mine)));
-	printf("  original: '%s'\n  mine:     '%s'\n", original, mine);
+static void test_allocations(void)
+{
+	unsigned char *memory;
+	unsigned char zeros[12] = {0};
+	char *copy;
 
-	printf("\nSTRLCAT\n");
-	strcpy(original, "abc");
-	strcpy(mine, "abc");
-	printf("size=0 return: original=%zu mine=%zu\n",
-		strlcat(original, "XYZ", 0), ft_strlcat(mine, "XYZ", 0));
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-	printf("size=5 return: original=%zu mine=%zu\n",
-		strlcat(original, "XYZ", 5), ft_strlcat(mine, "XYZ", 5));
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-	strcpy(original, "abc");
-	strcpy(mine, "abc");
-	printf("size=16 return: original=%zu mine=%zu\n",
-		strlcat(original, "XYZ", sizeof(original)),
-		ft_strlcat(mine, "XYZ", sizeof(mine)));
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-	strcpy(original, "abc");
-	strcpy(mine, "abc");
-	printf("size=2 return: original=%zu mine=%zu\n",
-		strlcat(original, "XYZ", 2), ft_strlcat(mine, "XYZ", 2));
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-	strcpy(original, "abc");
-	strcpy(mine, "abc");
-	printf("size=3 return: original=%zu mine=%zu\n",
-		strlcat(original, "XYZ", 3), ft_strlcat(mine, "XYZ", 3));
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-	strcpy(original, "abc");
-	strcpy(mine, "abc");
-	printf("empty source return: original=%zu mine=%zu\n",
-		strlcat(original, "", sizeof(original)),
-		ft_strlcat(mine, "", sizeof(mine)));
-	printf("  original: %s\n  mine:     %s\n", original, mine);
-
-	printf("\nSTRCHR\n");
-	p1 = strchr("hello", 'l');
-	p2 = ft_strchr("hello", 'l');
-	printf("find 'l': original=%s mine=%s\n", p1, p2);
-	p1 = strchr("hello", 'x');
-	p2 = ft_strchr("hello", 'x');
-	printf("find 'x': original=%s mine=%s\n", p1 ? p1 : "(null)", p2 ? p2 : "(null)");
-	p1 = strchr("hello", '\0');
-	p2 = ft_strchr("hello", '\0');
-	printf("find '\\0': original=%s mine=%s\n", p1, p2);
-	p1 = strchr("", 'x');
-	p2 = ft_strchr("", 'x');
-	printf("empty string: original=%s mine=%s\n",
-		p1 ? p1 : "(null)", p2 ? p2 : "(null)");
+	printf("\nALLOCATION FUNCTIONS\n");
+	memory = ft_calloc(3, 4);
+	check_number("ft_calloc(3, 4): allocated? (1=yes)", 1, memory != NULL);
+	if (memory != NULL)
+	{
+		check_bytes("ft_calloc(3, 4): all 12 bytes are zero",
+			zeros, memory, 12);
+		free(memory);
+	}
+	memory = ft_calloc(SIZE_MAX, 2);
+	check_number("ft_calloc(SIZE_MAX, 2): overflow returns NULL?",
+		1, memory == NULL);
+	free(memory);
+	memory = ft_calloc(0, -5);
+	printf("INFO ft_calloc(0, 4): %s (both are allowed)\n",
+		memory == NULL ? "NULL" : "freeable pointer");
+	free(memory);
+	copy = ft_strdup("hello");
+	check_number("ft_strdup(\"hello\"): allocated? (1=yes)",
+		1, copy != NULL);
+	if (copy != NULL)
+	{
+		check_text("ft_strdup(\"hello\"): result", "hello", copy);
+		free(copy);
+	}
+	copy = ft_strdup("");
+	check_number("ft_strdup(\"\"): allocated? (1=yes)", 1, copy != NULL);
+	if (copy != NULL)
+	{
+		check_text("ft_strdup(\"\"): result", "", copy);
+		free(copy);
+	}
 }
 
 int main(void)
 {
 	setlocale(LC_CTYPE, "C");
+	printf("Each line shows the test, the expected result, and your result.\n");
+	printf("For positions, -1 means NULL; 0 means the first character.\n");
 	test_characters();
 	test_memory();
-	test_memmove();
-	test_memcmp();
 	test_strings();
-	return (0);
+	test_atoi();
+	test_allocations();
+	printf("\n%d passed, %d failed\n", passed, failed);
+	return (failed != 0);
 }

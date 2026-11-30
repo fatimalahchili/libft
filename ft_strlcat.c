@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_strlcat.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: flahchil <flahchil@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mac <mac@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 11:53:50 by flahchil          #+#    #+#             */
-/*   Updated: 2026/11/26 14:20:37 by flahchil         ###   ########.fr       */
+/*   Updated: 2026/11/30 16:08:05 by mac              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ size_t	ft_strlcat(char *dst, const char *src, size_t size)
 	k = 0;
 	i = 0;
 	j = 0;
-	while (dst[k] != '\0')
+	while (k < size && dst[k] != '\0')
 	{
 		k++;
 	}
@@ -29,8 +29,8 @@ size_t	ft_strlcat(char *dst, const char *src, size_t size)
 	{
 		j++;
 	}
-	if (size == 0)
-		return (j);
+	if (k == size)
+		return (k - i + j);
 	while (src[i] != '\0' && k + 1 < size)
 	{
 		dst[k] = src[i];
@@ -40,3 +40,4 @@ size_t	ft_strlcat(char *dst, const char *src, size_t size)
 	dst[k] = '\0';
 	return (k - i + j);
 }
+
