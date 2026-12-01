@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_strtrim.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: flahchil <flahchil@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mac <mac@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:56:51 by mac               #+#    #+#             */
-/*   Updated: 2026/12/01 17:10:12 by flahchil         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:26:37 by mac              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,25 +20,25 @@ char	*ft_strtrim(char const *s1, char const *set)
 	char	*new;
 
 	start = 0;
-	end = ft_strlen((char *)s1) - 1;
-	while (ft_strrchr(set, s1[start]))
+	i = 0;
+	end = ft_strlen((char *)s1);
+	while (s1[start] && ft_strrchr(set, s1[start]))
 	{
 		start++;
 	}
-
-	while (ft_strrchr(set, s1[end - 1]))
+	while (end > 0 && ft_strrchr(set, s1[end - 1]))
 	{
 		end--;
 	}
-
 	new = malloc(end - start + 1);
 	if (!new)
 		return (NULL);
-	while (start > end)
+	while (end > start)
 	{
 		new[i] = s1[start];
+		i++;
 		start++;
 	}
+	new[i] = '\0';
 	return (new);
-
 }
