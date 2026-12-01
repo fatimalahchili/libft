@@ -6,33 +6,17 @@
 /*   By: mac <mac@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 23:56:51 by mac               #+#    #+#             */
-/*   Updated: 2026/12/01 17:26:37 by mac              ###   ########.fr       */
+/*   Updated: 2026/12/01 18:51:23 by mac              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-char	*ft_strtrim(char const *s1, char const *set)
+char	*new_cpy(char	*new, char	*s1, size_t start, size_t end)
 {
-	size_t	start;
-	size_t	end;
 	size_t	i;
-	char	*new;
 
-	start = 0;
 	i = 0;
-	end = ft_strlen((char *)s1);
-	while (s1[start] && ft_strrchr(set, s1[start]))
-	{
-		start++;
-	}
-	while (end > 0 && ft_strrchr(set, s1[end - 1]))
-	{
-		end--;
-	}
-	new = malloc(end - start + 1);
-	if (!new)
-		return (NULL);
 	while (end > start)
 	{
 		new[i] = s1[start];
@@ -41,4 +25,26 @@ char	*ft_strtrim(char const *s1, char const *set)
 	}
 	new[i] = '\0';
 	return (new);
+}
+
+char	*ft_strtrim(char const *s1, char const *set)
+{
+	size_t	start;
+	size_t	end;
+	char	*new;
+
+	start = 0;
+	end = ft_strlen((char *)s1);
+	while (s1[start] && ft_strrchr(set, s1[start]))
+	{
+		start++;
+	}
+	while (end > start && ft_strrchr(set, s1[end - 1]))
+	{
+		end--;
+	}
+	new = malloc(end - start + 1);
+	if (!new)
+		return (NULL);
+	return (new_cpy(new, (char *)s1, start, end));
 }
