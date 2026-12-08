@@ -12,7 +12,7 @@
 
 #include "libft.h"
 
-char	*new_cpy(char	*new, char	*s1, size_t start, size_t end)
+static char	*new_cpy(char *new, char *s1, size_t start, size_t end)
 {
 	size_t	i;
 

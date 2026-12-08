@@ -12,10 +12,10 @@
 
 #include "libft.h"
 
-char	*ft_strdup(char *str)
+char	*ft_strdup(const char *str)
 {
 	char	*dup;
-	int		i;
+	size_t	i;
 
 	i = 0;
 	dup = malloc(ft_strlen(str) + 1);

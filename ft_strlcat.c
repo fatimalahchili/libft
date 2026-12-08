@@ -40,4 +40,3 @@ size_t	ft_strlcat(char *dst, const char *src, size_t size)
 	dst[k] = '\0';
 	return (k - i + j);
 }
-
