@@ -4,7 +4,7 @@
 
 ## Description
 
-Libft is a small C library built from scratch as part of the 42 curriculum. Its goal is to practise the fundamentals of C while creating reusable functions for later projects. It covers character checks, strings, memory, conversion, output, and linked lists—a little toolbox for the road ahead.
+Libft is a small C library built from scratch as part of the 42 curriculum. Its goal is to practise the fundamentals of C while creating reusable functions for later projects. It covers character checks, strings, memory, conversion, output, and linked lists. a little toolbox for the road ahead.
 
 ## The library
 
