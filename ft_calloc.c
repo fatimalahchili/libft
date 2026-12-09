@@ -18,6 +18,8 @@ void	*ft_calloc(size_t nmemb, size_t size)
 	size_t	max;
 
 	max = ~(size_t)0;
+	if (nmemb == 0 || size == 0)
+		return (malloc(1));
 	if (size && nmemb > max / size)
 	{
 		return (NULL);
