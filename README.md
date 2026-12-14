@@ -1,10 +1,8 @@
-*This project has been created as part of the 42 curriculum by flahchil.*
-
 # Libft
 
 ## Description
 
-Libft is a small C library built from scratch as part of the 42 curriculum. Its goal is to practise the fundamentals of C while creating reusable functions for later projects. It covers character checks, strings, memory, conversion, output, and linked lists. a little toolbox for the road ahead.
+Libft is a small C library built from scratch. Its goal is to practise the fundamentals of C while creating reusable functions for later projects. It covers character checks, strings, memory, conversion, output, and linked lists. a little toolbox for the road ahead.
 
 ## The library
 
@@ -32,7 +30,6 @@ I tested the functions with my own small test programs and with [Tripouille's li
 
 ## Resources
 
-- The 42 **Libft** project subject for the required function specifications.
 - C manual pages such as `man 3 malloc`, `man 3 strlen`, and `man 3 memcpy` for standard-library behavior.
 - [Neso Academy](https://www.youtube.com/@nesoacademy) for its C and linked-list lessons.
 - [cppreference's C reference](https://en.cppreference.com/c) for clear details on C and its standard library.
